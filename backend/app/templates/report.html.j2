@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ title }}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; background: #f8fafc; margin: 0; padding: 32px; }
+    .container { max-width: 1080px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 32px; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .meta { color: #475569; font-size: 13px; margin-bottom: 24px; }
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 28px; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; }
+    .card-label { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    h2 { font-size: 17px; margin: 28px 0 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 600; color: #334155; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+    .passed { background: #dcfce7; color: #166534; }
+    .healed { background: #dbeafe; color: #1e40af; }
+    .failed { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>{{ title }}</h1>
+    <div class="meta">
+      Project: <strong>{{ summary.project_name }}</strong> |
+      Run Code: <code>{{ summary.run_code }}</code> |
+      Mode: <strong>{{ summary.mode }}</strong> |
+      Browser: <strong>{{ summary.browser }}</strong> |
+      Executed: {{ summary.started_at or summary.created_at }}
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="card-label">Total Tests</div><div class="card-value">{{ summary.total_tests }}</div></div>
+      <div class="card"><div class="card-label">Passed</div><div class="card-value">{{ summary.passed_tests }}</div></div>
+      <div class="card"><div class="card-label">Healed</div><div class="card-value">{{ summary.healed_tests }}</div></div>
+      <div class="card"><div class="card-label">Failed</div><div class="card-value">{{ summary.failed_tests }}</div></div>
+      <div class="card"><div class="card-label">Healing %</div><div class="card-value">{{ summary.healing_percentage }}%</div></div>
+    </div>
+
+    <h2>Test Case Execution Results</h2>
+    <table>
+      <thead>
+        <tr><th>Test Case</th><th>Status</th><th>Duration</th><th>Failure Classification</th><th>Error / Details</th></tr>
+      </thead>
+      <tbody>
+        {% for tc in summary.test_cases %}
+        <tr>
+          <td><strong>{{ tc.name }}</strong></td>
+          <td><span class="badge {{ tc.status }}">{{ tc.status }}</span></td>
+          <td>{{ tc.duration_ms }} ms</td>
+          <td>{{ tc.failure_classification or "-" }}</td>
+          <td>{{ tc.error_message or "Completed cleanly" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Self-Healing Events</h2>
+    {% if summary.healing_events %}
+    <table>
+      <thead>
+        <tr><th>Element</th><th>Original Locator</th><th>Replacement Locator</th><th>Confidence</th><th>Decision</th><th>Reason</th></tr>
+      </thead>
+      <tbody>
+        {% for ev in summary.healing_events %}
+        <tr>
+          <td><strong>{{ ev.element_name }}</strong></td>
+          <td><code>{{ ev.original_locator }}</code></td>
+          <td><code>{{ ev.replacement_locator or "-" }}</code></td>
+          <td>{{ "%.2f"|format(ev.confidence_score) }}</td>
+          <td>{{ ev.decision }} ({{ ev.execution_result }})</td>
+          <td>{{ ev.decision_reason }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color:#64748b;font-size:13px;">No healing events were recorded during this test run.</p>
+    {% endif %}
+  </div>
+</body>
+</html>
